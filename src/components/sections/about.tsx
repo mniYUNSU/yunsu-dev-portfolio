@@ -11,24 +11,6 @@ import {
   sectionMotion,
 } from "@/styles/animations";
 
-const facts = [
-  {
-    label: "Years of Experience",
-    value: "8+",
-    detail: "Product-led teams",
-  },
-  {
-    label: "Focus Areas",
-    value: "Design Systems & Motion",
-    detail: "App Router, a11y, DX",
-  },
-  {
-    label: "Location",
-    value: "Seoul ↔ Remote",
-    detail: "UTC+09",
-  },
-] as const;
-
 const techStack = [
   { label: "React", symbol: "⚛︎" },
   { label: "Next.js", symbol: "NΞ" },
@@ -57,15 +39,10 @@ export function AboutSection() {
         <motion.div variants={introVariants} className="space-y-6">
           <SectionTitle>{translations.sections.about.title}</SectionTitle>
           <p className="text-base leading-relaxed font-medium text-neutral-600 md:text-lg md:leading-relaxed lg:text-xl dark:text-neutral-300">
-            I translate intent into interfaces—partnering with design, product,
-            and engineering to launch experiences that feel cohesive and
-            considered. Every build threads usability, motion systems, and
-            performance budgets.
+            {translations.about.intro}
           </p>
           <p className="text-base leading-relaxed text-neutral-500 md:text-lg md:leading-relaxed lg:text-xl dark:text-neutral-400">
-            My recent work spans design system governance, App Router rollouts,
-            and coaching teams on accessible animation. I love simplifying
-            complex product surfaces into journeys customers can trust.
+            {translations.about.detail}
           </p>
         </motion.div>
 
@@ -73,9 +50,9 @@ export function AboutSection() {
           variants={staggerVariants}
           custom={0}
           className="border-border/60 bg-surface/80 shadow-soft grid gap-6 rounded-2xl border p-6 backdrop-blur-sm sm:grid-cols-3"
-          aria-label="Quick facts"
+          aria-label={translations.about.factsLabel}
         >
-          {facts.map((fact) => (
+          {translations.about.facts.map((fact) => (
             <div key={fact.label} className="space-y-1.5">
               <dt className="text-small text-neutral-500 dark:text-neutral-400">
                 {fact.label}
@@ -92,7 +69,7 @@ export function AboutSection() {
           variants={staggerVariants}
           custom={1}
           className="flex flex-wrap items-center gap-3"
-          aria-label="Preferred tech stack"
+          aria-label={translations.about.techStackAriaLabel}
         >
           {techStack.map((tech) => (
             <span
@@ -114,24 +91,16 @@ export function AboutSection() {
         <Card className="flex flex-col gap-6 p-6 md:p-7">
           <div>
             <p className="text-small text-neutral-500 dark:text-neutral-300">
-              Currently crafting
+              {translations.about.current.label}
             </p>
             <p className="text-h3 text-foreground mt-2">
-              Senior Front-end Engineer · Product Studio
+              {translations.about.current.role}
             </p>
           </div>
           <ul className="space-y-3 text-base leading-relaxed text-neutral-500 md:text-lg lg:text-xl dark:text-neutral-300">
-            <li>
-              - Leading an App Router adoption program with shared motion
-              primitives.
-            </li>
-            <li>
-              - Scaling a token-driven design system consumed by 5+ product
-              teams.
-            </li>
-            <li>
-              - Mentoring engineers on inclusive animation and DX workflows.
-            </li>
+            {translations.about.current.bullets.map((bullet) => (
+              <li key={bullet}>- {bullet}</li>
+            ))}
           </ul>
         </Card>
       </motion.div>

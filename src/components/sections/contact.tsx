@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -14,18 +15,34 @@ const FORMSPREE_ENDPOINT =
   process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT ??
   "https://formspree.io/f/yourFormId";
 
-const contactSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  email: z.string().email("Enter a valid email"),
-  message: z.string().min(10, "Share a bit more context (min 10 characters)"),
-  honeypot: z.string().max(0).optional(),
-});
-
-type ContactFormValues = z.infer<typeof contactSchema>;
+type ContactFormValues = {
+  name: string;
+  email: string;
+  message: string;
+  honeypot?: string;
+};
 
 export function ContactSection() {
   const { toast } = useToast();
   const { translations } = useLocale();
+  const contactCopy = translations.contact;
+  const contactFormCopy = contactCopy.form;
+  const contactSchema = useMemo(
+    () =>
+      z.object({
+        name: z.string().min(1, contactFormCopy.errors.nameRequired),
+        email: z.string().email(contactFormCopy.errors.emailInvalid),
+        message: z
+          .string()
+          .min(10, contactFormCopy.errors.messageMin),
+        honeypot: z.string().max(0).optional(),
+      }),
+    [
+      contactFormCopy.errors.emailInvalid,
+      contactFormCopy.errors.messageMin,
+      contactFormCopy.errors.nameRequired,
+    ],
+  );
   const {
     register,
     handleSubmit,
@@ -51,8 +68,8 @@ export function ContactSection() {
     if (parsed.data.honeypot) {
       toast({
         variant: "destructive",
-        title: "Something went wrong",
-        description: "Please reload the page and try again.",
+        title: contactFormCopy.honeypot.title,
+        description: contactFormCopy.honeypot.description,
       });
       return;
     }
@@ -74,24 +91,23 @@ export function ContactSection() {
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
         throw new Error(
-          data?.message ??
-            "Unable to send message right now. Try email instead.",
+          data?.message ?? contactFormCopy.error.description,
         );
       }
 
       toast({
-        title: "Thanks! I’ll get back to you soon.",
-        description: "Expect a reply within 1–2 business days.",
+        title: contactFormCopy.success.title,
+        description: contactFormCopy.success.description,
       });
       reset();
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Submission failed",
+        title: contactFormCopy.error.title,
         description:
           error instanceof Error
             ? error.message
-            : "Please email me directly at hello@yunsu.dev.",
+            : contactFormCopy.error.description,
       });
     }
   });
@@ -107,14 +123,12 @@ export function ContactSection() {
       <div className="space-y-6">
         <SectionTitle>{translations.sections.contact.title}</SectionTitle>
         <p className="text-base leading-relaxed text-neutral-500 md:text-lg dark:text-neutral-400">
-          Whether you&apos;re shipping a new product or levelling up an existing
-          experience, I can help shape the front-end roadmap, motion, and DX
-          strategy. Prefer email?{" "}
+          {contactCopy.intro} {contactCopy.emailPrompt}{" "}
           <a
             href="mailto:hello@yunsu.dev"
             className="text-brand font-semibold underline-offset-4 hover:underline"
           >
-            hello@yunsu.dev
+            {contactCopy.emailLinkLabel}
           </a>
         </p>
       </div>
@@ -122,7 +136,7 @@ export function ContactSection() {
       <Card className="p-8">
         <form className="space-y-6" onSubmit={onSubmit} noValidate>
           <div className="sr-only" aria-hidden="true">
-            <label htmlFor="company">Company</label>
+            <label htmlFor="company">{contactFormCopy.labels.company}</label>
             <input
               id="company"
               type="text"
@@ -137,7 +151,7 @@ export function ContactSection() {
               className="text-foreground text-sm font-semibold"
               htmlFor="name"
             >
-              Name
+              {contactFormCopy.labels.name}
             </label>
             <input
               id="name"
@@ -147,7 +161,7 @@ export function ContactSection() {
               aria-invalid={Boolean(errors.name)}
               aria-describedby={errors.name ? "name-error" : undefined}
               className="border-border/60 bg-background/70 text-foreground focus:border-brand focus:ring-brand/70 w-full rounded-xl border px-4 py-2 text-sm transition outline-none focus:ring-1"
-              placeholder="Jane Doe"
+              placeholder={contactFormCopy.placeholders.name}
               disabled={isSubmitting}
             />
             {errorText("name") ? (
@@ -166,7 +180,7 @@ export function ContactSection() {
               className="text-foreground text-sm font-semibold"
               htmlFor="email"
             >
-              Email
+              {contactFormCopy.labels.email}
             </label>
             <input
               id="email"
@@ -176,7 +190,7 @@ export function ContactSection() {
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? "email-error" : undefined}
               className="border-border/60 bg-background/70 text-foreground focus:border-brand focus:ring-brand/70 w-full rounded-xl border px-4 py-2 text-sm transition outline-none focus:ring-1"
-              placeholder="you@example.com"
+              placeholder={contactFormCopy.placeholders.email}
               disabled={isSubmitting}
             />
             {errorText("email") ? (
@@ -195,7 +209,7 @@ export function ContactSection() {
               className="text-foreground text-sm font-semibold"
               htmlFor="message"
             >
-              Project details
+              {contactFormCopy.labels.message}
             </label>
             <textarea
               id="message"
@@ -204,7 +218,7 @@ export function ContactSection() {
               aria-invalid={Boolean(errors.message)}
               aria-describedby={errors.message ? "message-error" : undefined}
               className="border-border/60 bg-background/70 text-foreground focus:border-brand focus:ring-brand/70 w-full rounded-xl border px-4 py-2 text-sm transition outline-none focus:ring-1"
-              placeholder="Share goals, timelines, and what success looks like."
+              placeholder={contactFormCopy.placeholders.message}
               disabled={isSubmitting}
             />
             {errorText("message") ? (

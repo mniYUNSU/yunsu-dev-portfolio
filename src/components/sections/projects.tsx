@@ -25,7 +25,8 @@ export function ProjectsSection() {
   const isLgUp = useMediaQuery("(min-width: 1024px)");
   const revealDuration = isMdUp ? 0.55 : 0.38;
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const { translations } = useLocale();
+  const { locale, translations } = useLocale();
+  const projectList = projects[locale] ?? projects.en;
 
   useEffect(() => {
     if (!selectedProject) {
@@ -66,13 +67,12 @@ export function ProjectsSection() {
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <SectionTitle>{translations.sections.projects.title}</SectionTitle>
           <p className="max-w-xl text-base leading-relaxed text-neutral-500 md:text-lg md:leading-relaxed lg:text-xl dark:text-neutral-400">
-            Close collaboration with product, design, and data teams to deliver measurable outcomes. Here are a few
-            highlights from recent product cycles.
+            {translations.projects.intro}
           </p>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
-          {projects.map((project, index) => (
+          {projectList.map((project, index) => (
             <motion.article
               key={project.title}
               initial={{ opacity: 0, y: 32 }}
@@ -149,7 +149,7 @@ export function ProjectsSection() {
                       className="ml-auto inline-flex items-center gap-2 rounded-lg border border-border/60 px-3 py-1.5 text-sm font-semibold text-neutral-600 transition hover:border-border/80 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:text-neutral-200"
                       onClick={() => setSelectedProject(project)}
                     >
-                      More details
+                      {translations.projects.moreDetails}
                       <ExternalLinkIcon className="size-4" />
                     </button>
                   </div>

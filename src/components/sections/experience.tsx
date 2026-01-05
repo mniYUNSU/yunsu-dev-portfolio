@@ -6,23 +6,31 @@ import { Card } from "@/components/ui/card";
 import { experienceTimeline } from "@/data/experience";
 import { useLocale } from "@/context/locale-context";
 import { sectionMotion } from "@/styles/animations";
+import type { Locale } from "@/data/i18n";
 
-const formatDate = (value: string) => {
+const dateLocales: Record<Locale, string> = {
+  ko: "ko-KR",
+  ja: "ja-JP",
+  en: "en-US",
+};
+
+const formatDate = (value: string, locale: Locale, presentLabel: string) => {
   if (value.toLowerCase() === "present") {
-    return "Present";
+    return presentLabel;
   }
   const [year, month] = value.split("-").map(Number);
   if (!year || !month) {
     return value;
   }
-  return new Date(year, month - 1).toLocaleDateString("en-US", {
+  return new Date(year, month - 1).toLocaleDateString(dateLocales[locale], {
     month: "short",
     year: "numeric",
   });
 };
 
 export function ExperienceSection() {
-  const { translations } = useLocale();
+  const { locale, translations } = useLocale();
+  const entries = experienceTimeline[locale] ?? experienceTimeline.en;
   return (
     <motion.section
       id="experience"
@@ -32,14 +40,13 @@ export function ExperienceSection() {
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <SectionTitle>{translations.sections.experience.title}</SectionTitle>
         <p className="max-w-xl text-base leading-relaxed text-neutral-500 md:text-lg md:leading-relaxed dark:text-neutral-400">
-          Leadership across startups and growth-stage teams—balancing product strategy, motion systems, and developer
-          experience.
+          {translations.experience.intro}
         </p>
       </div>
 
       <ol className="relative space-y-6 before:absolute before:inset-y-0 before:left-4 before:w-px before:bg-border/40 before:content-[''] md:space-y-10 md:before:left-1/2 md:before:-translate-x-1/2">
-        {experienceTimeline.map((job, index) => {
-          const period = `${formatDate(job.start)} — ${formatDate(job.end)}`;
+        {entries.map((job, index) => {
+          const period = `${formatDate(job.start, locale, translations.experience.presentLabel)} — ${formatDate(job.end, locale, translations.experience.presentLabel)}`;
           const isLeft = index % 2 === 0;
           return (
             <motion.li

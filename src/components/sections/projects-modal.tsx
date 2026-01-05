@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { ExternalLinkIcon } from "@/components/ui/external-link-icon";
 import { Github, X } from "lucide-react";
 import type { Project } from "@/data/projects";
+import { useLocale } from "@/context/locale-context";
 
 type ProjectDetailModalProps = {
   project: Project;
@@ -13,6 +14,7 @@ type ProjectDetailModalProps = {
 };
 
 export function ProjectDetailModal({ project, onClose }: ProjectDetailModalProps) {
+  const { translations } = useLocale();
   return (
     <motion.div
       className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 backdrop-blur"
@@ -44,7 +46,7 @@ export function ProjectDetailModal({ project, onClose }: ProjectDetailModalProps
             type="button"
             className="text-foreground absolute right-4 top-4 inline-flex size-9 items-center justify-center rounded-full border border-border/60 bg-background/80 transition hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             onClick={onClose}
-            aria-label="Close project details"
+            aria-label={translations.projects.modal.closeLabel}
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -75,7 +77,7 @@ export function ProjectDetailModal({ project, onClose }: ProjectDetailModalProps
 
           <div className="space-y-3">
             <h4 className="text-sm font-semibold uppercase tracking-[0.28em] text-neutral-500 dark:text-neutral-400">
-              Highlights
+              {translations.projects.modal.highlights}
             </h4>
             <ul className="space-y-2 text-base leading-relaxed text-neutral-500 md:text-lg dark:text-neutral-300">
               {project.highlights.map((highlight) => (
@@ -95,7 +97,7 @@ export function ProjectDetailModal({ project, onClose }: ProjectDetailModalProps
                 target="_blank"
                 rel="noreferrer"
               >
-                Visit live site
+                {translations.projects.modal.visitCta}
                 <ExternalLinkIcon className="size-4" />
               </a>
             )}
@@ -106,7 +108,7 @@ export function ProjectDetailModal({ project, onClose }: ProjectDetailModalProps
                 target="_blank"
                 rel="noreferrer"
               >
-                View repository
+                {translations.projects.modal.repoCta}
                 <Github className="size-4" aria-hidden="true" />
               </a>
             )}

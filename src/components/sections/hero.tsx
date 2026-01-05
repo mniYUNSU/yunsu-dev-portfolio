@@ -48,21 +48,16 @@ export function HeroSection() {
           className="flex flex-col gap-6 text-balance"
         >
           <Badge className="bg-brand/10 text-small text-brand-600 w-fit">
-            Yunsu Kim · Product-focused Front-end
+            {translations.hero.badge}
           </Badge>
-          <h1 className="text-h1 text-foreground">
-            Senior Front-end Engineer shaping immersive, accessible product
-            experiences.
-          </h1>
+          <h1 className="text-h1 text-foreground">{translations.hero.title}</h1>
         </motion.div>
 
         <motion.p
           variants={subcopyVariants}
           className="max-w-2xl text-base leading-relaxed font-medium text-neutral-600 md:text-lg md:leading-relaxed lg:text-xl dark:text-neutral-300"
         >
-          I build resilient customer journeys with React, Next.js, and motion
-          systems—bridging design and engineering to launch experiences that
-          feel effortless across devices.
+          {translations.hero.description}
         </motion.p>
 
         <div className="flex flex-col gap-6">
@@ -97,7 +92,7 @@ export function HeroSection() {
             variants={ctaVariants}
             custom={2}
             className="flex flex-wrap items-center gap-3"
-            aria-label="Social media"
+            aria-label={translations.hero.socialAriaLabel}
           >
             {socialLinks.map((social, index) => {
               const Icon = social.icon;
@@ -135,11 +130,10 @@ export function HeroSection() {
         <div className="border-border/50 bg-surface/80 shadow-elevated relative flex h-full w-full items-center justify-center overflow-hidden rounded-[2rem] border backdrop-blur">
           <div className="bg-surface/70 flex h-full w-full flex-col items-center justify-center gap-4 p-10 text-center">
             <span className="border-brand/40 bg-brand/10 text-small text-brand-600 rounded-full border px-4 py-1">
-              Currently
+              {translations.hero.highlightLabel}
             </span>
             <p className="max-w-[16rem] text-base leading-relaxed text-neutral-600 md:text-lg lg:text-xl dark:text-neutral-300">
-              Leading design systems & motion strategy for growth-stage
-              products.
+              {translations.hero.highlightDescription}
             </p>
           </div>
         </div>

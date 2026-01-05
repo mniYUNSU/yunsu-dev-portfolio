@@ -1,7 +1,9 @@
 export type SkillLevel = "beginner" | "intermediate" | "advanced";
 
+export type SkillCategoryId = "frontend" | "mobile" | "backend" | "tools";
+
 export type SkillCategory = {
-  category: "Frontend" | "Mobile" | "Backend" | "Tools";
+  id: SkillCategoryId;
   items: {
     name: string;
     level?: SkillLevel;
@@ -10,7 +12,7 @@ export type SkillCategory = {
 
 export const skills: SkillCategory[] = [
   {
-    category: "Frontend",
+    id: "frontend",
     items: [
       { name: "Next.js", level: "advanced" },
       { name: "React", level: "advanced" },
@@ -21,7 +23,7 @@ export const skills: SkillCategory[] = [
     ],
   },
   {
-    category: "Mobile",
+    id: "mobile",
     items: [
       { name: "SwiftUI", level: "intermediate" },
       { name: "React Native", level: "intermediate" },
@@ -30,7 +32,7 @@ export const skills: SkillCategory[] = [
     ],
   },
   {
-    category: "Backend",
+    id: "backend",
     items: [
       { name: "Node.js", level: "intermediate" },
       { name: "tRPC", level: "intermediate" },
@@ -41,7 +43,7 @@ export const skills: SkillCategory[] = [
     ],
   },
   {
-    category: "Tools",
+    id: "tools",
     items: [
       { name: "Storybook", level: "advanced" },
       { name: "Turborepo", level: "advanced" },

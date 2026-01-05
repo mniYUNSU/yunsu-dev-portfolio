@@ -10,27 +10,21 @@ import { cn } from "@/lib/utils";
 import { useLocale } from "@/context/locale-context";
 import { sectionMotion } from "@/styles/animations";
 
-const levelStyles: Record<
-  SkillLevel,
-  {
-    label: string;
-    dot: string;
-  }
-> = {
-  advanced: { label: "Advanced", dot: "bg-brand" },
-  intermediate: { label: "Intermediate", dot: "bg-brand/70" },
-  beginner: { label: "Beginner", dot: "bg-border" },
+const levelDots: Record<SkillLevel, string> = {
+  advanced: "bg-brand",
+  intermediate: "bg-brand/70",
+  beginner: "bg-border",
 };
 
 export function SkillsSection() {
   const fallbackCategory = skills[0];
-  const [activeCategory, setActiveCategory] = useState<SkillCategory["category"]>(
-    fallbackCategory?.category ?? "Frontend",
+  const [activeCategory, setActiveCategory] = useState<SkillCategory["id"]>(
+    fallbackCategory?.id ?? "frontend",
   );
   const { translations } = useLocale();
 
   const activeSkills = useMemo(
-    () => skills.find((group) => group.category === activeCategory) ?? fallbackCategory,
+    () => skills.find((group) => group.id === activeCategory) ?? fallbackCategory,
     [activeCategory, fallbackCategory],
   );
 
@@ -50,7 +44,7 @@ export function SkillsSection() {
     } else if (event.key === "End") {
       nextIndex = lastIndex;
     }
-    setActiveCategory(skills[nextIndex].category);
+    setActiveCategory(skills[nextIndex].id);
   };
 
   // Breakpoints: category tabs stack on mobile, form pill group at md, and content grid breathes on lg.
@@ -64,73 +58,68 @@ export function SkillsSection() {
         <SectionTitle>{translations.sections.skills.title}</SectionTitle>
         <SectionTitle>{translations.sections.skills.title}</SectionTitle>
         <p className="max-w-xl text-base leading-relaxed text-neutral-500 md:text-lg md:leading-relaxed dark:text-neutral-400">
-          Product-minded engineer centered on UI/UX craft, motion & performance budgets, and developer experience for
-          fast-moving teams.
+          {translations.skills.description}
         </p>
       </div>
 
       <Card className="flex flex-col gap-6 p-6 md:p-8">
         <div
           role="tablist"
-          aria-label="Skill categories"
+          aria-label={translations.skills.aria.categories}
           className="flex flex-wrap gap-2"
         >
           {skills.map((group, index) => {
-            const isActive = group.category === activeCategory;
+            const isActive = group.id === activeCategory;
+            const categoryCopy = translations.skills.categories[group.id];
             return (
               <button
-                key={group.category}
-                id={`skill-tab-${group.category}`}
+                key={group.id}
+                id={`skill-tab-${group.id}`}
                 role="tab"
                 aria-selected={isActive}
-                aria-controls={`skill-panel-${group.category}`}
+                aria-controls={`skill-panel-${group.id}`}
                 className={cn(
                   "border-border/50 inline-flex items-center rounded-full border px-4 py-1.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                   isActive
                     ? "bg-brand/10 text-brand"
                     : "text-neutral-600 hover:text-brand dark:text-neutral-300",
                 )}
-                onClick={() => setActiveCategory(group.category)}
+                onClick={() => setActiveCategory(group.id)}
                 onKeyDown={(event) => handleTabKeyDown(event, index)}
                 tabIndex={isActive ? 0 : -1}
                 type="button"
               >
-                {group.category}
+                {categoryCopy.label}
               </button>
             );
           })}
         </div>
 
         <div
-          id={`skill-panel-${activeSkills?.category}`}
+          id={`skill-panel-${activeSkills?.id}`}
           role="tabpanel"
-          aria-labelledby={`skill-tab-${activeSkills?.category}`}
+          aria-labelledby={`skill-tab-${activeSkills?.id}`}
           className="space-y-6"
         >
           <div className="text-sm text-neutral-500 dark:text-neutral-400">
-            {activeSkills?.category === "Frontend" &&
-              "Motion-first React builds, resilient app router architectures, and accessible systems."}
-            {activeSkills?.category === "Mobile" &&
-              "Shipping SwiftUI and React Native surfaces that mirror the craft of the web experience."}
-            {activeSkills?.category === "Backend" &&
-              "Comfortable shaping DX-friendly APIs, typed RPC layers, and infra that keeps frontends fast."}
-            {activeSkills?.category === "Tools" &&
-              "Evangelizing design system governance, testing suites, and automations that keep teams humming."}
+            {activeSkills
+              ? translations.skills.categories[activeSkills.id].description
+              : null}
           </div>
 
           <div className="flex flex-wrap gap-3">
             {activeSkills?.items.map((skill) => {
               const level = skill.level ?? "intermediate";
-              const levelMeta = levelStyles[level];
+              const dotClass = levelDots[level];
               return (
                 <Badge
                   key={skill.name}
                   className="normal-case gap-2 rounded-2xl border-border/60 bg-surface/90 px-4 py-2 text-sm font-medium tracking-normal text-neutral-700 dark:text-neutral-100"
                 >
-                  <span className={`size-2 rounded-full ${levelMeta.dot}`} aria-hidden="true" />
+                  <span className={`size-2 rounded-full ${dotClass}`} aria-hidden="true" />
                   <span>{skill.name}</span>
                   <span className="text-xs font-medium uppercase tracking-[0.2em] text-neutral-500 dark:text-neutral-400">
-                    {levelMeta.label}
+                    {translations.skills.levels[level]}
                   </span>
                 </Badge>
               );
